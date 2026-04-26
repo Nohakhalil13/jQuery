@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appointment Booking</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+body{font-family:Arial;background:#f4f4f4;padding:20px}
+.container{max-width:600px;margin:auto;background:#fff;padding:20px;border-radius:10px}
+.slot{padding:10px;margin:5px 0;background:#eee;cursor:pointer;display:flex;justify-content:space-between}
+.booked{background:#ff6b6b;color:#fff}
+.selected{background:#4dabf7;color:#fff}
+.hidden{display:none}
+button{margin:5px;padding:8px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Appointment Booking</h2>
+
+<div>
+<button class="filter" data-type="all">All</button>
+<button class="filter" data-type="available">Available</button>
+<button class="filter" data-type="booked">Booked</button>
+</div>
+
+<div id="slots"></div>
+
+<div>
+<button id="book">Book Selected</button>
+<button id="cancel">Cancel Booking</button>
+</div>
+
+<div>
+Booked: <span id="bookedCount">0</span> |
+Available: <span id="availableCount">0</span>
+</div>
+</div>
+
+<script>
+$(function(){
+
+// generate slots
+let times = ['9:00','10:00','11:00','12:00','1:00','2:00','3:00','4:00'];
+times.forEach(t=>{
+ $('#slots').append(`<div class="slot" data-time="${t}">${t}</div>`);
+});
+
+function updateStats(){
+ let total = $('.slot').length;
+ let booked = $('.booked').length;
+ $('#bookedCount').text(booked);
+ $('#availableCount').text(total - booked);
+}
+
+// select slot
+$('#slots').on('click','.slot',function(){
+ if($(this).hasClass('booked')) return;
+ $('.slot').removeClass('selected');
+ $(this).addClass('selected');
+});
+
+// book
+$('#book').click(function(){
+ let selected = $('.selected');
+ if(selected.length === 0) return;
+ selected.addClass('booked').removeClass('selected').hide().fadeIn();
+ updateStats();
+});
+
+// cancel
+$('#cancel').click(function(){
+ let selected = $('.selected');
+ if(selected.length === 0) return;
+ selected.removeClass('booked selected').hide().fadeIn();
+ updateStats();
+});
+
+// filter
+$('.filter').click(function(){
+ let type = $(this).data('type');
+ $('.slot').show();
+ if(type === 'available'){
+ $('.booked').hide();
+ }
+ if(type === 'booked'){
+ $('.slot').not('.booked').hide();
+ }
+});
+
+updateStats();
+
+});
+</script>
+</body>
+</html>

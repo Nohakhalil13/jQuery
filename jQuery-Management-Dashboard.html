@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Task Dashboard</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+body{font-family:Arial;padding:20px;background:#f4f4f4}
+.container{max-width:600px;margin:auto;background:#fff;padding:20px;border-radius:10px}
+input,button{padding:10px;margin:5px}
+ul{list-style:none;padding:0}
+li{padding:10px;background:#eee;margin:5px 0;display:flex;justify-content:space-between;align-items:center}
+.completed{text-decoration:line-through;opacity:.6}
+.hidden{display:none}
+.stats{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Task Dashboard</h2>
+<input type="text" id="taskInput" placeholder="Add task">
+<button id="addTask">Add</button>
+<br>
+<input type="text" id="search" placeholder="Search">
+<br>
+<button class="filter" data-filter="all">All</button>
+<button class="filter" data-filter="active">Active</button>
+<button class="filter" data-filter="completed">Completed</button>
+<ul id="taskList"></ul>
+<div class="stats">
+Total: <span id="total">0</span> |
+Completed: <span id="completed">0</span> |
+Remaining: <span id="remaining">0</span>
+</div>
+</div>
+
+<script>
+$(document).ready(function(){
+
+function updateStats(){
+ let total = $('li').length;
+ let completed = $('.completed').length;
+ $('#total').text(total);
+ $('#completed').text(completed);
+ $('#remaining').text(total - completed);
+}
+
+$('#addTask').click(function(){
+ let text = $('#taskInput').val().trim();
+ if(text === '') return;
+ let task = `<li draggable="true">
+ <span class="text">${text}</span>
+ <div>
+ <button class="complete">✔</button>
+ <button class="edit">✏</button>
+ <button class="delete">❌</button>
+ </div>
+ </li>`;
+ $('#taskList').append(task).hide().fadeIn();
+ $('#taskInput').val('');
+ updateStats();
+});
+
+$('#taskList').on('click','.complete',function(){
+ $(this).closest('li').toggleClass('completed');
+ updateStats();
+});
+
+$('#taskList').on('click','.delete',function(){
+ $(this).closest('li').fadeOut(function(){
+ $(this).remove();
+ updateStats();
+ });
+});
+
+$('#taskList').on('click','.edit',function(){
+ let li = $(this).closest('li');
+ let span = li.find('.text');
+ let input = $('<input type="text">').val(span.text());
+ span.replaceWith(input);
+ input.focus();
+ input.blur(function(){
+ let newText = $(this).val();
+ $(this).replaceWith(`<span class="text">${newText}</span>`);
+ });
+});
+
+$('.filter').click(function(){
+ let filter = $(this).data('filter');
+ $('li').show();
+ if(filter === 'active'){
+ $('.completed').hide();
+ } else if(filter === 'completed'){
+ $('li').not('.completed').hide();
+ }
+});
+
+$('#search').on('keyup',function(){
+ let value = $(this).val().toLowerCase();
+ $('li').filter(function(){
+ $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+ });
+});
+
+// Drag & Drop
+let dragged;
+$(document).on('dragstart','li',function(){
+ dragged = this;
+});
+$(document).on('dragover','li',function(e){
+ e.preventDefault();
+});
+$(document).on('drop','li',function(){
+ if(dragged !== this){
+ $(this).before(dragged);
+ }
+});
+
+});
+</script>
+</body>
+</html>
